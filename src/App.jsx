@@ -1,33 +1,53 @@
+import StatCard from "./components/StatCard.jsx";
+import Toolbar from "./components/Toolbar.jsx";
+import AppFooter from "./components/AppFooter.jsx";
 import { useState } from "react";
 import heroImg from "./assets/hero.png";
 import reactLogo from "./assets/react.svg";
 import viteLogo from "./assets/vite.svg";
 import "./App.css";
 import { studio, rooms, members, trainers } from "./data/studioData.js";
+import ScheduleTable from "./components/ScheduleTable.jsx";
+import { sessions } from "./data/studioData.js";
 
 function App() {
   const [count, setCount] = useState(0);
 
   return (
     <main className="dashboard">
-      <header>
+      <Toolbar>
         <p> {studio.name}</p>
         <h1>Yönetim Paneli</h1>
-      </header>
+      </Toolbar>
       <section className="stats" aria-label="Stüdyo özeti">
-        <article>
-          <strong>{rooms.length}</strong>
-          <p>Salon</p>
-        </article>
-        <article>
-          <strong>{members.length}</strong>
-          <p>Üye</p>
-        </article>
-        <article>
-          <strong>{trainers.length}</strong>
-          <p>Eğitmen</p>
-        </article>
+       <StatCard
+
+  label="Salon"
+
+  value={rooms.length}
+
+/>
+
+<StatCard
+
+  label="Üye"
+
+  value={members.length}
+
+/>
+
+<StatCard
+
+  label="Eğitmen"
+
+  value={trainers.length}
+
+/>
       </section>
+      <section className="schedule" id="program">
+  <h2>Bugünün Ders Programı</h2>
+  <ScheduleTable rows={sessions} />
+</section>
 
       <div class="card">
         <a href="#" class="socialContainer containerOne">
@@ -57,7 +77,15 @@ function App() {
           </svg>
         </a>
       </div>
+      <AppFooter />
     </main>
   );
 }
 export default App;
+
+//kodu iki parçasını ayrı yerlere ekliyoruz.
+//app.jsx içinde ana tag farklıysa footeri mevcut ana kapsıyacının sonuna koplayabiliriz.
+//iki bir appfooter satırı yazarsak ikincş footer görünür.
+//tek dosyada tanımlanması yanlız bir kere görünceği anlamına gelmez.
+//deneme iin iki kez kullanım metni tek dosyada değiştirebilir.
+//ardından ikinci kullanımı silebiliriz.

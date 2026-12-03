@@ -17,3 +17,12 @@ export const members = [
 
 export const trainers = ["Ece", "Deniz", "Mert", "İpek","Burak", "Sude", "Cem", "Gizem",
   "Kaya", "Ezgi"];
+
+  export const sessions=[
+    {
+      id:1, time:'17.00',
+      lesson:'reformer',
+      room:'salon 1 ', trainer : 'ece'
+    }
+  ];
+  

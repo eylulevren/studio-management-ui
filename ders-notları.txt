@@ -18,3 +18,6 @@ github ta proje eski halinde görünüyor ise aşağıdaki üç soruya sıtasıy
  *commit oluşturulmuş mu?
  *doğru branche edilmiş mi?
  
+ ****bir üye raporu eklediğimiz düşenelim rapor içeriği değişebilir  ama yönetici aynı menüyü ve alt bilgiyi görmelidir.
+ o halde üç ortak parçayı her sayfada koplamaya gerek yok.bu düzenleme yazılım mimarisi derisindeki sorumlulukların ayrılması düşüncesi arayüz karşılığıdır.
+ dosya sayısının artması kendi başına kazanç değildir.hangi dosyanın neden ayrıldığını açıklayabiliyorsak bu düzen işe yarıyordur.****
