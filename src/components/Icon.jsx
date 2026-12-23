@@ -15,6 +15,17 @@ const paths = {
   menu: 'M4 6h16 M4 12h16 M4 18h16',
   close: 'm6 6 12 12 M6 18 18 6',
   plus: 'M12 5v14 M5 12h14',
+  // [Armanio] yeni simgeler
+  week: 'M3 5h18v15H3z M3 9h18 M8 3v4 M16 3v4 M7.5 13v4 M12 13v4 M16.5 13v4',
+  registrations: 'M7 3h10v4H7z M5 5h2 M17 5h2v16H5V5 M9 12l2 2 4-4 M9 17h6',
+  report: 'M4 20V10 M10 20V4 M16 20v-7 M22 20H2',
+  edit: 'M4 20h4L19 9l-4-4L4 16z M13.5 6.5l4 4',
+  trash: 'M4 7h16 M10 11v6 M14 11v6 M6 7l1 13h10l1-13 M9 7V4h6v3',
+  download: 'M12 4v11 M7 10l5 5 5-5 M4 20h16',
+  chevronLeft: 'M15 6l-6 6 6 6',
+  chevronRight: 'M9 6l6 6-6 6',
+  undo: 'M9 14 4 9l5-5 M4 9h10a6 6 0 0 1 0 12h-3',
+  room: 'M3 21h18 M5 21V10l7-6 7 6v11 M9 21v-6h6v6 M8 11h.01 M16 11h.01',
 };
 export default function Icon({ name, size = 20 }) {
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[name] || paths.home} /></svg>;
