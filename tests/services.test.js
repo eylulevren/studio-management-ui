@@ -1,3 +1,4 @@
+import { formatPhone, phoneError } from '../src/utils/phone.js';
 // Gerçek sunucuya bağlanmadan servislerin doğru adres, yöntem ve veriyle istek gönderdiğini sınar.
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -191,4 +192,14 @@ test('schedule view splits finished and upcoming lessons', () => {
   assert.deepEqual(ids('past'), [2, 1]);
   assert.deepEqual(ids('all'), [1, 2, 3, 4]);
   assert.equal(list[0].id, 1);
+});
+
+test('phone input drops letters and extra digits', () => {
+  assert.equal(formatPhone('0532 000 00 00999999'), '0532 000 00 00');
+  assert.equal(formatPhone('+90 532abc 000 00 0012345'), '+90 532 000 00 001');
+  assert.equal(phoneError(''), '');
+  assert.equal(phoneError('0532 000 00 00'), '');
+  assert.equal(phoneError('+90 532 000 00 00'), '');
+  assert.notEqual(phoneError('123'), '');
+  assert.notEqual(phoneError('053200000000000'), '');
 });

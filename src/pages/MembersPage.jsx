@@ -8,6 +8,7 @@ import useResource from '../hooks/useResource.js';
 import { PageHeading, Resource } from '../components/Feedback.jsx';
 import EditForm, { amountField, nameField } from '../components/EditForm.jsx';
 import Icon from '../components/Icon.jsx';
+import { formatPhone, phoneError } from '../utils/phone.js';
 import useTable from '../hooks/useTable.js';
 import { Pager, SortHeader } from '../components/TableControls.jsx';
 
@@ -24,9 +25,9 @@ function MemberEditor({ id, onSaved, onCancel }) {
     <EditForm
       initial={{ name: data.name, monthlyFee: data.monthlyFee ?? '', phone: data.phone ?? '', email: data.email ?? '' }}
       fields={[nameField,
-        { name: 'phone', label: 'Telefon', type: 'tel', maxLength: 25, autoComplete: 'off', help: 'İsteğe bağlı · 0532 000 00 00' },
+        { name: 'phone', label: 'Telefon', type: 'tel', inputMode: 'tel', maxLength: 25, autoComplete: 'off', format: formatPhone, validate: phoneError, help: 'İsteğe bağlı · 0532 000 00 00' },
         { name: 'email', label: 'E-posta', type: 'email', maxLength: 254, autoComplete: 'off', help: 'İsteğe bağlı' },
-        { ...amountField('monthlyFee', 'Aylık aidat (₺)'), help: 'Her ay açılacak aidatın tutarı · Ücretsiz üye için 0 yazın' }]}
+        { ...amountField('monthlyFee', 'Aylık aidat (₺)'), required: false, help: 'Her ay açılacak aidatın tutarı · Boş bırakılırsa 0 (ücretsiz üye)' }]}
       label={id ? 'Üyeyi güncelle' : 'Üyeyi ekle'}
       onCancel={onCancel}
       onSave={async (values) => {
