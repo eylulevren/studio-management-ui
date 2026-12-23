@@ -1,7 +1,7 @@
 // Yükleme, hata, boş liste ve veri hazır durumlarını ekranda ayırır.
 export function ErrorMessage({ error, retry }) {
   if (!error) return null;
-  return <div className="feedback error" role="alert"><strong>{error.status === 400 ? 'Form bilgilerini kontrol edin' : error.status ? `İstek tamamlanamadı (${error.status})` : 'Bağlantı sorunu'}</strong><p>{error.message}</p>{error.details?.length > 0 && <ul>{error.details.map((text, i) => <li key={i}>{text}</li>)}</ul>}{retry && <button className="button secondary" onClick={retry}>Tekrar dene</button>}</div>;
+  return <div className="feedback error" role="alert"><strong>{error.status === 400 ? 'Form bilgilerini kontrol edin' : error.status === 409 ? 'Bu işlem yapılamıyor' : error.status ? `İstek tamamlanamadı (${error.status})` : 'Bağlantı sorunu'}</strong><p>{error.message}</p>{error.details?.length > 0 && <ul>{error.details.map((text, i) => <li key={i}>{text}</li>)}</ul>}{retry && <button className="button secondary" onClick={retry}>Tekrar dene</button>}</div>;
 }
 export function Resource({ resource, children, empty = 'Henüz kayıt bulunmuyor.' }) {
   if (resource.loading) return <div className="feedback loading" role="status"><span className="spinner" /> Veriler yükleniyor…</div>;
@@ -10,5 +10,5 @@ export function Resource({ resource, children, empty = 'Henüz kayıt bulunmuyor
   return resource.data !== null ? children(resource.data) : null;
 }
 export function PageHeading({ title, description, children }) {
-  return <div className="page-heading"><div><p className="eyebrow">STÜDYO YÖNETİMİ</p><h1>{title}</h1><p className="muted">{description}</p></div><div className="heading-actions">{children}</div></div>;
+  return <div className="page-heading"><div><h1>{title}</h1><p className="muted">{description}</p></div><div className="heading-actions">{children}</div></div>;
 }

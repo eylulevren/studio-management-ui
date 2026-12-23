@@ -1,13 +1,14 @@
 // Ortak menü, üst çubuk ve alt bilgiyi korur; children içine o anki sayfa gelir.
 import { useEffect, useRef, useState } from 'react';
-import Sidebar, { navigation } from '../components/Sidebar.jsx';
+import Sidebar, { pageTitle } from '../components/Sidebar.jsx';
+import Toaster from '../components/Toaster.jsx';
 import Toolbar from '../components/Toolbar.jsx';
 import AppFooter from '../components/AppFooter.jsx';
 
 export default function DashboardLayout({ page, children }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const contentRef = useRef(null);
-  const pageLabel = navigation.find(([id]) => id === page)?.[1] || 'Sayfa bulunamadı';
+  const pageLabel = pageTitle(page);
 
   function closeMenu(restoreFocus = false) {
     setMenuOpen(false);
@@ -44,5 +45,6 @@ export default function DashboardLayout({ page, children }) {
       <main ref={contentRef} id="main-content" tabIndex={-1}>{children}</main>
       <AppFooter />
     </div>
+    <Toaster />
   </div>;
 }
