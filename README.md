@@ -12,6 +12,16 @@ Kodda eklenen kısımlar `[Armanio]` yorumuyla işaretlidir.
 2. UI: bu klasörde `npm ci`, sonra `npm run dev` → [localhost:5173](http://localhost:5173).
 3. API başka adresteyse `.env.local` içinde `VITE_API_URL` değerini değiştirin. Servis testleri: `npm test`.
 
+## Supabase bağlantısı
+
+React, Supabase'e doğrudan bağlanmaz; bu depoda veritabanı parolası veya anahtarı yoktur. Bağlantı yalnızca API'de kurulur:
+
+1. Supabase SQL Editor'da API deposundaki `database/01`–`06` dosyalarını sırayla çalıştırın.
+2. `studio_backend` rolüne parola verin ve bağlantı cümlesini API klasöründe `dotnet user-secrets` ile kaydedin.
+3. API'yi `dotnet run --launch-profile supabase` ile başlatın.
+
+Komutların tamamı: [API README — Bağlantı kurulumu](https://github.com/eylulevren/studio-management-api#bağlantı-kurulumu).
+
 ## Katkılarım
 
 ### Hazır gelen
