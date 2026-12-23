@@ -36,3 +36,18 @@ export function createSession(values) {
 export function updateSession(id, values) {
   return request(`/api/sessions/updateSession/${id}`, { method: 'PUT', body: toSessionBody(values) });
 }
+
+// [Armanio] Haftalık takvim: verilen günün haftası (Pazartesi–Pazar) tek istekte gelir.
+export function getWeeklySessions(date, options) {
+  return request(`/api/sessions/getWeeklySessions?date=${date}`, options);
+}
+
+// [Armanio] from haftasının programını to haftasına kopyalar; çakışanlar atlanıp yanıtta listelenir.
+export function copyWeek({ from, to, includeMembers }) {
+  return request('/api/sessions/copyWeek', { method: 'POST', body: { from, to, includeMembers } });
+}
+
+// [Armanio] Oturumu siler; API oturumun katılım kayıtlarını da kaldırır, üyeler korunur.
+export function deleteSession(id) {
+  return request(`/api/sessions/deleteSession/${id}`, { method: 'DELETE' });
+}

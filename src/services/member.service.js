@@ -11,14 +11,23 @@ export function getMemberById(memberId, options) {
 }
 
 // Yeni üyenin adı, POST isteğinin gövdesine yazılır.
-export function createMember(name) {
-  return request('/api/members/createMember', { method: 'POST', body: { name: name.trim() } });
+// [Armanio] monthlyFee verilirse üyenin aylık aidatı da aynı istekte kaydedilir.
+// Telefon ve e-posta verilirse eklenir; boş metin API'de kayıtlı bilgiyi siler.
+const toMemberBody = (name, monthlyFee, { phone, email } = {}) => ({
+  name: name.trim(),
+  ...(monthlyFee === undefined ? {} : { monthlyFee: Number(monthlyFee) }),
+  ...(phone === undefined ? {} : { phone: phone.trim() }),
+  ...(email === undefined ? {} : { email: email.trim() }),
+});
+
+export function createMember(name, monthlyFee, contact) {
+  return request('/api/members/createMember', { method: 'POST', body: toMemberBody(name, monthlyFee, contact) });
 }
 
-export function updateMember(memberId, name) {
+export function updateMember(memberId, name, monthlyFee, contact) {
   return request(`/api/members/updateMember/${memberId}`, {
     method: 'PUT',
-    body: { name: name.trim() },
+    body: toMemberBody(name, monthlyFee, contact),
   });
 }
 
@@ -53,4 +62,26 @@ export function updateMemberDue(memberId, period, { amount, isPaid }) {
     method: 'PUT',
     body: { amount: Number(amount), isPaid },
   });
+}
+
+// [Armanio] Yalnızca bu numaradaki üye silinir; aynı adlı başka üye etkilenmez.
+export function deleteMember(memberId) {
+  return request(`/api/members/deleteMember/${memberId}`, { method: 'DELETE' });
+}
+
+// [Armanio] Üyenin katıldığı oturumlar (üye–oturum kaydı).
+export function getMemberSessions(memberId, options) {
+  return request(`/api/members/getMemberSessions/${memberId}`, options);
+}
+
+export function createMemberSession(memberId, sessionId) {
+  return request(`/api/members/createMemberSession/${memberId}`, {
+    method: 'POST',
+    body: { sessionId: Number(sessionId) },
+  });
+}
+
+// Yanlış kaydı kaldırır; üye ve oturum silinmez.
+export function deleteMemberSession(memberId, sessionId) {
+  return request(`/api/members/deleteMemberSession/${memberId}/${sessionId}`, { method: 'DELETE' });
 }
