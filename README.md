@@ -1,4 +1,59 @@
-# Studio Management UI
+# Armanio Dans Akademisi — Yönetim Paneli (React)
+
+**Armanio**, bir dans kursunun salon, eğitmen, dans stili, ders programı, üye, aidat ve tahsilat
+raporlarını yöneten React + Vite panelidir. Veriyi yalnızca kendi çalıştırdığım .NET API'den
+(`studio-management-api`) alır; API de Supabase PostgreSQL'e bağlanır.
+
+**Başlangıç reposu:** [goncakoprulu/studio-management-starter](https://github.com/goncakoprulu/studio-management-starter).
+Kodda eklenen kısımlar `[Armanio]` yorumuyla işaretlidir.
+
+## Çalıştırma
+1. API: `studio-management-api` klasöründe `dotnet run --launch-profile supabase` (geçici örnek veri için `--launch-profile http`; ayrıntı API README'sinde).
+2. UI: bu klasörde `npm ci`, sonra `npm run dev` → [localhost:5173](http://localhost:5173).
+3. API başka adresteyse `.env.local` içinde `VITE_API_URL` değerini değiştirin. Servis testleri: `npm test`.
+
+## Katkılarım
+
+### Hazır gelen
+Ortak yerleşim (`DashboardLayout`, `Sidebar`, `Toolbar`), `useResource` kancası, `api.js` istek katmanı,
+üye ekleme/düzenleme, oturum ekleme/düzenleme, ders türü kayıtları, aylık aidat ve eğitmen ücreti formları.
+
+### Eklenen / değiştirilen
+| Ekran | Ne eklendi |
+|---|---|
+| Tüm panel | Armanio görsel kimliği: koyu lacivert zemin, cam paneller, turkuaz / mavi / pembe ışıltılar, Playfair Display başlıklar (`studio-theme.css`). Telefonda açılır menü, tabletde iki sütun |
+| Genel Bakış | Vitrin kartı (sıradaki ders), sayaçlar, bugünün dersleri ve salon filtresi, tek kutuda aidat hatırlatmaları |
+| Aidatlar | Tahsil edilen / bekleyen / gecikmiş toplamları; durum süzgeci ve sade tablo |
+| Üyeler | Silme: onay penceresi → `DELETE deleteMember/{id}` → liste API'den yeniden alınır. Aynı adlı üyelerden yalnızca seçilen (numarasıyla) silinir |
+| Salonlar / Eğitmenler / Ders Türleri | Ekleme, düzenleme, silme. API 409 dönerse ("bu salonda oturum var") mesaj onay penceresinde görünür (`CatalogPage.jsx`) |
+| Ders Programı | Oturum silme (`SessionsPage.jsx`) |
+| Haftalık Takvim (yeni) | Pazartesi–Pazar sütunları, hafta ileri/geri (`WeekPage.jsx`) |
+| Ders Kayıtları | Üye–oturum katılımı ekleme ve yanlış kaydı kaldırma; üye yalnızca kayıtlı olduğu ders türünün başlamamış oturumuna eklenebilir (`MemberRecordsPage.jsx`) |
+| Aidatlar (yeni) | Dönem / durum filtresi, aidat ekleme, ödendi ↔ bekliyor, hatalı kaydı silme, üyeye özel aylık aidat; tutar boş bırakılırsa üyenin aylık aidatı yazılır. Düzenle ile tutar ve ödeme günü düzeltilir, Ödendi yapılırken ödeme günü seçilir. O ay kaydı olmayan üyeler ayrı listelenir (`DuesPage.jsx`) |
+| Raporlar (yeni) | Haftalık / aylık tahsilat ve bekleyen ayrı kartlarda, günlük grafik, **Excel'e (CSV) aktarma** ve **PDF / yazdırma**. Tahsilat oranı, rapor ayına ait aidatların ödenen kısmıdır (`ReportsPage.jsx`, `utils/export.js`) |
+| Üyeler / Salonlar | Telefon ve e-posta (bekleyen aidatlarda telefon da görünür), salon kontenjanı |
+| Aidatlar | Ödenmiş aidat için **makbuz**: yazdır veya PDF olarak kaydet (`Receipt.jsx`) |
+| Telefon görünümü | Üye ve aidat tabloları kart olarak listelenir; işlem düğmeleri ekranda kalır |
+| Bildirimler | Kaydetme, silme ve taşıma sonuçları sağ altta kısa bildirim olarak görünür (`utils/toast.js`, `Toaster.jsx`) |
+| Tablolar | Üyeler ve Aidatlar'da arama, sütuna tıklayarak sıralama ve 10'arlı sayfalama; durum adreste tutulur (`#members?sort=id&dir=desc&p=2`), yenileyince korunur (`useTable.js`, `TableControls.jsx`) |
+| Haftalık Takvim | Dersi başka güne sürükle-bırak veya Alt + ← / → ile taşıma; çakışma varsa API'nin 409 mesajı bildirimde çıkar. Derse tıklamak yoklamayı açar |
+| Haftalık Takvim | **Geçen haftayı kopyala**: önceki haftanın dersleri (istenirse katılımcılarıyla) görüntülenen haftaya eklenir; atlanan dersler nedeniyle listelenir |
+| Ders Programı | Yaklaşan / Geçmiş / Tümü görünümü ve sayfalama; tarih seçilirse o günün dersleri |
+| Yoklama (yeni) | `#attendance/{oturum}`: kayıtlı üyeler için Geldi / Gelmedi (`AttendancePage.jsx`) |
+| Genel Bakış | Gecikmiş aidat uyarısı: hangi üye, hangi ay, kaç ay gecikme |
+| Raporlar | Yeni sekmeler: **Eğitmen hakedişi** (CSV'ye aktarma) ve **Salon kullanımı ve popülerlik** (`InsightReports.jsx`) |
+| Doğrulama | Boş ad formda engellenir ve nedeni gösterilir; API'nin 400 / 409 mesajları da ekranda görünür |
+| Servisler | `due.service.js`, `report.service.js` yeni; diğer servislere silme/ekleme istekleri eklendi. Sayfalar doğrudan `fetch` yapmaz (`tests/services.test.js` bunu denetler) |
+
+**Sunum örneği — "Sil'e basınca ne oluyor?":** Üyeler → Sil → onay → Network'te
+`DELETE /api/members/deleteMember/7` (204) → ardından `GET /api/members/getMembers` ile liste yenilenir.
+İstek başarısız olursa onay penceresinde hata kutusu çıkar ve liste değişmez.
+
+---
+
+# Başlangıç projesinin belgeleri
+
+## Studio Management UI
 
 İzmir Tınaztepe Üniversitesi BPR215 dersinde kullanılan React + Vite stüdyo yönetim paneli. Genel Bakış, Ders Programı, Üyeler ve üye işlemleri, Salonlar, Eğitmenler ve Ders Türleri ekranlarını içerir.
 
