@@ -1,86 +1,129 @@
 // Genel bakış sayılarını ve bugünkü programı ayrı servislerden alır.
+// [Armanio] Sıra: sayaçlar, bugünün dersleri, aidat hatırlatmaları.
 import { useState } from 'react';
 import useResource from '../hooks/useResource.js';
-import { dateLabel, studioDate } from '../api.js';
+import { lessonState, money, periodLabel, studioDate } from '../api.js';
+import { getOverdueDues } from '../services/insight.service.js';
+import { getMembersWithoutDue } from '../services/due.service.js';
 import { getDashboardSummary } from '../services/dashboard.service.js';
 import { getTodaySessions } from '../services/session.service.js';
 import { Resource } from '../components/Feedback.jsx';
 import StatCard from '../components/StatCard.jsx';
-import ScheduleTable from '../components/ScheduleTable.jsx';
 import Icon from '../components/Icon.jsx';
 
-// Salon filtresi yüklenmiş listeyi kullanır; yeniden istek göndermez.
-function TodaySchedule({ sessions, selectedRoom, onRoomChange }) {
-  const rooms = [...new Set(sessions.map((session) => session.room))];
-  const room = rooms.includes(selectedRoom) ? selectedRoom : '';
-  const visible = room ? sessions.filter((session) => session.room === room) : sessions;
+const todayKicker = () => new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'long', weekday: 'long', timeZone: 'Europe/Istanbul' })
+  .format(new Date(`${studioDate()}T12:00:00+03:00`));
 
-  return <>
-    <div className="schedule-controls">
-      <label className="field">
-        <span>Salona göre filtrele</span>
-        <select value={room} onChange={(event) => onRoomChange(event.target.value)}>
-          <option value="">Tüm salonlar</option>
-          {rooms.map((name) => <option key={name} value={name}>{name}</option>)}
-        </select>
-      </label>
-      <p className="schedule-count" aria-live="polite">
-        {room ? `${visible.length} / ${sessions.length} oturum` : `${sessions.length} oturum`}
-      </p>
-    </div>
-    <ScheduleTable sessions={visible} />
-  </>;
+const stateLabels = { live: 'Şu an', done: 'Bitti' };
+const loadMissingDues = (options) => getMembersWithoutDue(studioDate().slice(0, 7), options);
+const trainerTones = ['teal', 'blue', 'mint', 'pink', 'violet'];
+
+// Salon filtresi yüklenmiş listeyi kullanır; yeniden istek göndermez.
+function TodaySchedule({ sessions, room }) {
+  const visible = room ? sessions.filter((session) => session.room === room) : sessions;
+  if (!visible.length) return <div className="feedback empty" role="status">Bu salonda bugün ders yok.</div>;
+  return <ul className="today-list">
+    {visible.map((session, index) => {
+      const state = lessonState(studioDate(), session.time);
+      return <li key={session.id} className={`is-${state}`}>
+      <span className="today-time">{session.time.replace('.', ':')}</span>
+      <a className="today-lesson" href={`#attendance/${session.id}`} title="Yoklamayı aç">{session.lesson}{stateLabels[state] && <small className={`lesson-state ${state}`}>{stateLabels[state]}</small>}</a>
+      <span className="today-room">{session.room}</span>
+      <span className={`trainer-chip tone-${trainerTones[index % trainerTones.length]}`}>Eğitmen: {session.trainer}</span>
+      </li>;
+    })}
+  </ul>;
+}
+
+// Vitrin kartı: fotoğraf yerine soyut, hareketli bir sahne ve sıradaki dersin bilgisi.
+function Showcase({ resource }) {
+  const sessions = resource.data;
+  const stateOf = (session) => lessonState(studioDate(), session.time);
+  const live = sessions?.find((s) => stateOf(s) === 'live');
+  const next = live || sessions?.find((s) => stateOf(s) === 'upcoming');
+  return <a className="showcase" href="#week" aria-label="Haftalık takvimi aç">
+    <span className="stage" aria-hidden="true">
+      <span className="stage-light one" /><span className="stage-light two" /><span className="stage-light three" />
+      <span className="stage-floor" />
+      <span className="stage-ribbon r1" /><span className="stage-ribbon r2" /><span className="stage-ribbon r3" />
+    </span>
+    <span className="showcase-caption">
+      {next ? <><small>{live ? 'Şu anki ders' : 'Sıradaki ders'} · {next.time.replace('.', ':')}</small>{next.lesson} • {next.room}</> : <><small>Bugün</small>{resource.loading ? 'Program yükleniyor…' : resource.error ? 'Program alınamadı' : sessions?.length ? 'Bugünkü dersler tamamlandı' : 'Programda ders yok'}</>}
+    </span>
+  </a>;
+}
+
+// [Armanio] Gecikmiş ve bu ay girilmemiş aidatlar tek kutuda, birer satır. İsimler Aidatlar sayfasındadır.
+function DuesAlerts({ overdue, missing }) {
+  const late = overdue.data?.count ? overdue.data : null;
+  const unrecorded = missing.data?.length || 0;
+  if (!late && !unrecorded) return null;
+  return <section className="panel glass dues-alerts" aria-labelledby="alerts-title">
+    <h2 id="alerts-title">Aidat hatırlatmaları</h2>
+    <ul>
+      {late && <li>
+        <span><strong>{late.memberCount} üyenin aidatı gecikti</strong><small>Toplam {money(late.total)}</small></span>
+        <a className="button secondary small" href="#dues/overdue">Gecikenleri gör <Icon name="arrow" size={16} /></a>
+      </li>}
+      {unrecorded > 0 && <li>
+        <span><strong>{unrecorded} üyenin {periodLabel(studioDate().slice(0, 7))} aidatı girilmemiş</strong><small>Girilmeyen aidat raporlara yansımaz</small></span>
+        <a className="button secondary small" href="#dues">Aidatları gir <Icon name="arrow" size={16} /></a>
+      </li>}
+    </ul>
+  </section>;
 }
 
 export default function HomePage() {
-  const [selectedRoom, setSelectedRoom] = useState('');
+  const [room, setRoom] = useState('');
   const summary = useResource(getDashboardSummary);
   const sessions = useResource(getTodaySessions);
+  const overdue = useResource(getOverdueDues);
+  const missing = useResource(loadMissingDues);
+  const rooms = [...new Set((sessions.data || []).map((session) => session.room))];
 
   return <>
-    <section className="studio-welcome" aria-labelledby="home-title">
-      <div className="studio-welcome-copy">
-        <p className="studio-kicker"><span /> {dateLabel(studioDate())}</p>
+    <header className="home-heading">
+      <div>
+        <p className="kicker">{todayKicker()}</p>
         <h1 id="home-title">Genel Bakış</h1>
-        <p>Bugünün derslerini görün, yeni oturum planlayın ve üyelerinizi yönetin.</p>
-        <div className="studio-actions">
-          <a className="button studio-action-solid" href="#sessions/new"><Icon name="plus" size={18} /> Yeni oturum</a>
-          <a className="button studio-action-outline" href="#members/new"><Icon name="member-add" size={18} /> Yeni üye</a>
-        </div>
+        <p className="muted">Bugünün derslerini görün, yeni oturum planlayın ve üyelerinizi yönetin.</p>
       </div>
-      <svg className="studio-motion" viewBox="0 0 420 236" fill="none" aria-hidden="true">
-        <defs><pattern id="studio-grid" width="23" height="23" patternUnits="userSpaceOnUse"><path d="M23 0H0v23" stroke="#e4ecd9" strokeOpacity=".24" /></pattern></defs>
-        <path fill="url(#studio-grid)" opacity=".48" d="M0 0h420v236H0z" />
-        <circle cx="298" cy="116" r="86" fill="#e6a88b" />
-        <circle cx="298" cy="116" r="72" stroke="#213b2e" strokeOpacity=".55" strokeDasharray="3 7" />
-        <path d="M12 189c55 0 95-4 136-37 39-32 58-99 111-113 60-16 135 35 163 78" stroke="#f4f2dd" strokeWidth="2.4" />
-        <path d="M19 213c104-6 123-32 153-64 43-47 76-67 117-68 55-1 99 23 131 48" stroke="#f4f2dd" strokeWidth="1.4" strokeOpacity=".69" />
-        <path d="M66 231c67-11 110-32 133-60 29-35 52-54 96-48 26 3 89 28 125 51" stroke="#f4f2dd" strokeWidth="1.4" strokeOpacity=".65" />
-        <circle cx="148" cy="152" r="5" fill="#f4f2dd" stroke="#20382d" strokeWidth="2" />
-        <path d="M298 101v30m-15-15h30" stroke="#213b2e" strokeWidth="1.4" />
-      </svg>
-    </section>
+      <div className="heading-actions">
+        <a className="button glow-teal" href="#sessions/new"><Icon name="plus" size={18} /> Yeni oturum</a>
+        <a className="button glow-pink" href="#members/new"><Icon name="plus" size={18} /> Yeni üye</a>
+      </div>
+    </header>
 
-    <section aria-label="Stüdyo özeti" className="studio-overview">
-      <Resource resource={summary}>{(data) => <div className="stats-grid">
-        <StatCard label="Salon" value={data.rooms} icon="rooms" tone="purple" href="#rooms" />
+    <Showcase resource={sessions} />
+
+    <section aria-label="Akademi özeti" className="overview-grid">
+      <Resource resource={summary}>{(data) => <>
+        <StatCard label="Salon" value={data.rooms} icon="room" tone="teal" href="#rooms" />
         <StatCard label="Üye" value={data.members} icon="members" tone="blue" href="#members" />
-        <StatCard label="Eğitmen" value={data.trainers} icon="trainers" tone="green" href="#trainers" />
-      </div>}</Resource>
+        <StatCard label="Eğitmen" value={data.trainers} icon="trainers" tone="pink" href="#trainers" />
+      </>}</Resource>
     </section>
 
-    <section className="panel schedule-panel" aria-labelledby="today-title">
+    <section className="panel glass today-panel" aria-labelledby="today-title">
       <div className="panel-heading">
-        <div><span className="eyebrow">DERS PROGRAMI</span><h2 id="today-title">Bugünkü oturumlar</h2></div>
-        <div className="schedule-actions">
-          <button className="icon-button schedule-refresh" type="button" aria-label="Genel bakışı yenile" title="Genel bakışı yenile" onClick={() => { summary.reload(); sessions.reload(); }}><Icon name="refresh" size={19} /></button>
-          <a className="button secondary" href="#sessions">Tüm program <Icon name="arrow" size={16} /></a>
+        <div className="today-heading">
+          <div><p className="kicker">Bugünün akışı</p><h2 id="today-title">Bugünkü oturumlar</h2></div>
+          <label className="pill-select">
+            <span className="sr-only">Salona göre filtrele</span>
+            <select value={rooms.includes(room) ? room : ''} onChange={(event) => setRoom(event.target.value)}>
+              <option value="">Salona göre filtrele</option>
+              {rooms.map((name) => <option key={name} value={name}>{name}</option>)}
+            </select>
+          </label>
+          <button className="round-button" type="button" aria-label="Genel bakışı yenile" title="Yenile" onClick={() => { summary.reload(); sessions.reload(); overdue.reload(); missing.reload(); }}><Icon name="refresh" size={18} /></button>
         </div>
+        <a className="button glow-teal small" href="#sessions">Tüm program <Icon name="arrow" size={16} /></a>
       </div>
       <Resource resource={sessions} empty="Bugün için planlanmış ders yok. Yeni oturum ekleyebilir veya tüm programı açabilirsiniz.">
-        {(data) => <TodaySchedule sessions={data} selectedRoom={selectedRoom} onRoomChange={setSelectedRoom} />}
+        {(data) => <TodaySchedule sessions={data} room={rooms.includes(room) ? room : ''} />}
       </Resource>
-      <div className="panel-footnote">Saatler Türkiye saatine göre gösterilir.<span className="mobile-table-note"> Tabloyu yana kaydırabilirsiniz.</span></div>
     </section>
+
+    <DuesAlerts overdue={overdue} missing={missing} />
   </>;
 }
