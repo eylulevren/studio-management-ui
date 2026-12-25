@@ -53,11 +53,37 @@ Ortak yerleşim (`DashboardLayout`, `Sidebar`, `Toolbar`), `useResource` kancas�
 | Genel Bakış | Gecikmiş aidat uyarısı: hangi üye, hangi ay, kaç ay gecikme |
 | Raporlar | Yeni sekmeler: **Eğitmen hakedişi** (CSV'ye aktarma) ve **Salon kullanımı ve popülerlik** (`InsightReports.jsx`) |
 | Doğrulama | Boş ad formda engellenir ve nedeni gösterilir; API'nin 400 / 409 mesajları da ekranda görünür |
+| Giriş (yeni) | API'de şifre tanımlıysa giriş ekranı gösterilir, menüde "Çıkış yap" çıkar. Anahtar yalnızca açık sekmede saklanır (`LoginPage.jsx`, `auth.service.js`) |
+| Sesli komut (yeni) | Sol alttaki düğmeyle sayfa açma, üye işlemleri, aidat ödemesi, oturum ekleme ve yoklama (aşağıda) |
 | Servisler | `due.service.js`, `report.service.js` yeni; diğer servislere silme/ekleme istekleri eklendi. Sayfalar doğrudan `fetch` yapmaz (`tests/services.test.js` bunu denetler) |
 
 **Sunum örneği — "Sil'e basınca ne oluyor?":** Üyeler → Sil → onay → Network'te
 `DELETE /api/members/deleteMember/7` (204) → ardından `GET /api/members/getMembers` ile liste yenilenir.
 İstek başarısız olursa onay penceresinde hata kutusu çıkar ve liste değişmez.
+
+---
+
+## Sesli komut
+
+Sol alttaki **Sesli komut** düğmesine basıp konuşun. Tarayıcının yerleşik ses tanıması kullanılır (Chrome veya Safari);
+ek servis veya ücret yoktur. Chrome sesi Google sunucularında işleyebilir.
+
+| Söylenen | Ne olur |
+|---|---|
+| Menü başlığı ("Aidatlar", "Raporlar", "Ders programı"…) | Sayfa açılır |
+| "Yeni üye eklemek istiyorum" | Form açılır; ad, telefon, e-posta ve aidat sorulur |
+| "Ayşe Yılmaz ara" | Üye araması yapılır |
+| "Üyeyi düzenle" | Üye, alan ve yeni değer sorulur |
+| "Üye sil Ayşe Yılmaz" | Uyarı okunur; yalnızca "evet sil" denirse silinir |
+| "Ayşe Yılmaz aidatı ödendi" | En eski ödenmemiş aidat onayla ödendi yapılır |
+| "Yeni ders ekle" | Gün, saat, ders türü, salon ve eğitmen sorulur |
+| "Yoklama al" | Bugünkü ders için her üyeye "geldi mi?" diye sorulur |
+
+Üye ekleme, silme, düzenleme, ödeme ve oturum ekleme onay alınmadan kaydedilmez. Yoklamada her cevap hemen kaydedilir.
+"İptal" demek veya **Durdur** düğmesi akışı keser.
+
+Kod: `components/VoiceCommand.jsx` (düğme), `utils/voice.js` (cümleyi anlama), `utils/memberDialog.js` ve
+`utils/voiceActions.js` (soru-cevap), `utils/speech.js` (tarayıcı konuşma özellikleri). İstekler yine `services/` üzerinden gider.
 
 ---
 
