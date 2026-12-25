@@ -9,14 +9,24 @@ export class ApiError extends Error {
   }
 }
 
+// [Armanio] Giriş anahtarı yalnızca açık sekmede saklanır; sekme kapanınca yeniden giriş istenir.
+const TOKEN_KEY = 'armanio-token';
+export const getToken = () => globalThis.sessionStorage?.getItem(TOKEN_KEY) || '';
+export const setToken = (token) => token ? globalThis.sessionStorage?.setItem(TOKEN_KEY, token) : globalThis.sessionStorage?.removeItem(TOKEN_KEY);
+
 export async function request(path, { method = 'GET', body, signal } = {}) {
   let response;
+  const token = getToken();
   try {
     // API'nin ana adresini servisten gelen yolla birleştirip isteği göndeririz.
     response = await fetch(`${API_URL}${path}`, {
       method,
       signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(15000)]) : AbortSignal.timeout(15000),
-      headers: body === undefined ? { Accept: 'application/json' } : { Accept: 'application/json', 'Content-Type': 'application/json' },
+      headers: {
+        Accept: 'application/json',
+        ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     });
   } catch (error) {
@@ -30,6 +40,11 @@ export async function request(path, { method = 'GET', body, signal } = {}) {
   // API'nin JSON yanıtını JavaScript'te kullanabileceğimiz veriye dönüştürürüz.
   const data = await response.json().catch(() => null);
   if (!response.ok) {
+    // Oturum yok veya süresi dolmuşsa uygulama giriş ekranını açar.
+    if (response.status === 401 && !path.startsWith('/api/auth/')) {
+      setToken('');
+      globalThis.window?.dispatchEvent(new Event('auth-required'));
+    }
     const details = data?.errors ? Object.values(data.errors).flat() : [];
     throw new ApiError(data?.detail || data?.title || ({ 404: 'Kayıt veya endpoint bulunamadı.', 409: 'İşlem mevcut kayıtlarla çakışıyor.', 503: 'Veritabanına şu anda erişilemiyor.' }[response.status]) || 'API isteği tamamlanamadı.', response.status, details);
   }

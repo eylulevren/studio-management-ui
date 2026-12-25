@@ -23,6 +23,8 @@ import { getCollectionReport } from '../src/services/report.service.js';
 import { toCsv } from '../src/utils/export.js';
 import { getAttendance, getOccupancy, getOverdueDues, getTrainerPayouts, updateAttendance } from '../src/services/insight.service.js';
 
+import { createWaitlistEntry, deleteWaitlistEntry, getWaitlist } from '../src/services/waitlist.service.js';
+
 const sessionValues = { date: '2026-12-17', time: '19:30', lessonTypeId: '2', roomId: '3', trainerId: '4' };
 const sessionBody = { date: '2026-12-17', time: '19.30', lessonTypeId: 2, roomId: 3, trainerId: 4 };
 
@@ -52,6 +54,9 @@ const cases = [
   ['member period due', () => getMemberDue(1, '2026-12'), '/api/members/getMemberDue/1/2026-12'],
   ['unpaid member period due update', () => updateMemberDue(1, '2026-12', { amount: '1200.5', isPaid: false }), '/api/members/updateMemberDue/1/2026-12', 'PUT', { amount: 1200.5, isPaid: false }],
   // [Armanio] yeni istekler
+  ['waitlist', () => getWaitlist(3), '/api/waitlist/getWaitlist/3'],
+  ['waitlist entry', () => createWaitlistEntry(3, '5'), '/api/waitlist/createEntry/3', 'POST', { memberId: 5 }],
+  ['waitlist removal', () => deleteWaitlistEntry(3, 5), '/api/waitlist/deleteEntry/3/5', 'DELETE'],
   ['week copy', () => copyWeek({ from: '2026-12-14', to: '2026-12-21', includeMembers: true }), '/api/sessions/copyWeek', 'POST', { from: '2026-12-14', to: '2026-12-21', includeMembers: true }],
   ['room creation', () => createRoom('  Sala Aurora '), '/api/rooms/createRoom', 'POST', { name: 'Sala Aurora' }],
   ['room update', () => updateRoom(2, 'Sala Lirica'), '/api/rooms/updateRoom/2', 'PUT', { name: 'Sala Lirica' }],
