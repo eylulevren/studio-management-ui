@@ -476,3 +476,9 @@ a.today-lesson:hover { color: var(--teal); }
   /* Ders programı sıralanmaz; kart görünümünde başlık satırına gerek yok. */
   .card-table.schedule-table thead { display: none; }
 }
+
+/* [Armanio] Giriş ekranı ve çıkış düğmesi. Menü alçak ekranlarda kaydırılabilir. */
+.login-page { display: grid; place-items: center; min-height: 100vh; }
+.login-page .form-panel { width: min(100%, 420px); }
+.logout-button { margin-top: auto; flex-shrink: 0; }
+.sidebar { overflow-y: auto; }

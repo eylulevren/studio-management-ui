@@ -1,6 +1,8 @@
 // Sol menü bağlantılarını gösterir ve açık sayfayı işaretler.
 // [Armanio] Marka adı, Haftalık Takvim ve Raporlar bağlantıları eklendi.
 import Icon from './Icon.jsx';
+import { getToken } from '../api.js';
+import { logout } from '../services/auth.service.js';
 
 export const navigation = [
   ['home', 'Genel Bakış', 'home'],
@@ -31,5 +33,6 @@ export default function Sidebar({ page, onNavigate, open }) {
         <Icon name={icon} size={19} /><span>{label}</span>
       </a>)}
     </nav>
+    {getToken() && <button type="button" className="button secondary logout-button" onClick={logout}>Çıkış yap</button>}
   </aside>;
 }

@@ -12,9 +12,16 @@ import DuesPage from './pages/DuesPage.jsx';
 import ReportsPage from './pages/ReportsPage.jsx';
 import WeekPage from './pages/WeekPage.jsx';
 import AttendancePage from './pages/AttendancePage.jsx';
+import LoginPage from './pages/LoginPage.jsx';
 
 export default function App() {
   const [route, setRoute] = useState(window.location.hash.slice(1) || 'home');
+  const [locked, setLocked] = useState(false);
+  useEffect(() => {
+    const lock = () => setLocked(true);
+    window.addEventListener('auth-required', lock);
+    return () => window.removeEventListener('auth-required', lock);
+  }, []);
   useEffect(() => {
     const navigate = () => { setRoute(window.location.hash.slice(1) || 'home'); window.scrollTo(0, 0); };
     window.addEventListener('hashchange', navigate);
@@ -23,7 +30,7 @@ export default function App() {
   // [Armanio] "?" sonrası tablo arama/sıralama/sayfa bilgisidir (useTable); sayfa seçimini etkilemez.
   const [path] = route.split('?');
   const [page, memberId] = path.split('/');
-  useEffect(() => { document.title = `${pageTitle(page)} · Armanio`; }, [page]);
+  useEffect(() => { document.title = `${pageTitle(page)} · Armanio`; }, [page, locked]);
   let content;
   if (page === 'home') content = <HomePage/>;
   else if (['rooms', 'trainers', 'lessons'].includes(page)) content = <CatalogPage key={page} kind={page}/>;
@@ -35,5 +42,6 @@ export default function App() {
   else if (page === 'reports') content = <ReportsPage tab={memberId}/>;
   else if (page === 'attendance' && /^\d+$/.test(memberId || '')) content = <AttendancePage key={path} sessionId={Number(memberId)}/>;
   else content = <section className="panel form-panel glass"><h1>Sayfa bulunamadı</h1><a href="#home" className="button primary">Genel Bakış’a dön</a></section>;
+  if (locked) return <LoginPage onLogin={() => setLocked(false)}/>;
   return <DashboardLayout page={page}>{content}</DashboardLayout>;
 }
