@@ -4,6 +4,7 @@ import Sidebar, { pageTitle } from '../components/Sidebar.jsx';
 import Toaster from '../components/Toaster.jsx';
 import Toolbar from '../components/Toolbar.jsx';
 import AppFooter from '../components/AppFooter.jsx';
+import VoiceCommand from '../components/VoiceCommand.jsx';
 
 export default function DashboardLayout({ page, children }) {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -45,6 +46,7 @@ export default function DashboardLayout({ page, children }) {
       <main ref={contentRef} id="main-content" tabIndex={-1}>{children}</main>
       <AppFooter />
     </div>
+    <VoiceCommand />
     <Toaster />
   </div>;
 }

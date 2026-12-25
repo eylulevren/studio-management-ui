@@ -1,6 +1,6 @@
 // Adresin # işaretinden sonraki kısmına göre görüntülenecek sayfayı seçer.
 // Örnek: #dues/5 → page = "dues", memberId = "5". Üye numarası sayfaya bu şekilde gönderilir.
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import DashboardLayout from './layouts/DashboardLayout.jsx';
 import { pageTitle } from './components/Sidebar.jsx';
 import HomePage from './pages/HomePage.jsx';
@@ -17,6 +17,13 @@ import LoginPage from './pages/LoginPage.jsx';
 export default function App() {
   const [route, setRoute] = useState(window.location.hash.slice(1) || 'home');
   const [locked, setLocked] = useState(false);
+  // [Armanio] Sesli komutla kayıt değişince açık sayfa yeniden kurulup veriyi tekrar alır.
+  const [version, setVersion] = useState(0);
+  useEffect(() => {
+    const refresh = () => setVersion((v) => v + 1);
+    window.addEventListener('voice-changed', refresh);
+    return () => window.removeEventListener('voice-changed', refresh);
+  }, []);
   useEffect(() => {
     const lock = () => setLocked(true);
     window.addEventListener('auth-required', lock);
@@ -43,5 +50,5 @@ export default function App() {
   else if (page === 'attendance' && /^\d+$/.test(memberId || '')) content = <AttendancePage key={path} sessionId={Number(memberId)}/>;
   else content = <section className="panel form-panel glass"><h1>Sayfa bulunamadı</h1><a href="#home" className="button primary">Genel Bakış’a dön</a></section>;
   if (locked) return <LoginPage onLogin={() => setLocked(false)}/>;
-  return <DashboardLayout page={page}>{content}</DashboardLayout>;
+  return <DashboardLayout page={page}><Fragment key={version}>{content}</Fragment></DashboardLayout>;
 }

@@ -16,6 +16,7 @@ const paths = {
   close: 'm6 6 12 12 M6 18 18 6',
   plus: 'M12 5v14 M5 12h14',
   // [Armanio] yeni simgeler
+  mic: 'M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z M5 11a7 7 0 0 0 14 0 M12 18v3 M8 21h8',
   week: 'M3 5h18v15H3z M3 9h18 M8 3v4 M16 3v4 M7.5 13v4 M12 13v4 M16.5 13v4',
   registrations: 'M7 3h10v4H7z M5 5h2 M17 5h2v16H5V5 M9 12l2 2 4-4 M9 17h6',
   report: 'M4 20V10 M10 20V4 M16 20v-7 M22 20H2',

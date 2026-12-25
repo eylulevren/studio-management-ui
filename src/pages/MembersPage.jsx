@@ -1,6 +1,6 @@
 // Üye listesini, aramayı ve üye ekleme, düzenleme ve [Armanio] silme ekranını yönetir.
 import { useNotice } from '../utils/toast.js';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { money } from '../api.js';
 import { createMember, deleteMember, getMemberById, getMembers, updateMember } from '../services/member.service.js';
 import ConfirmDialog from '../components/ConfirmDialog.jsx';
@@ -39,7 +39,7 @@ function MemberEditor({ id, onSaved, onCancel }) {
     />
   );
   return (
-    <section className="panel form-panel glass">
+    <section className="panel form-panel glass" data-voice={id ? undefined : 'new-member'}>
       <h2>{id ? 'Üye bilgilerini düzenle' : 'Yeni üye'}</h2>
       {id ? <Resource resource={member}>{form}</Resource> : form({ name: '' })}
     </section>
@@ -53,6 +53,12 @@ export default function MembersPage({ startCreating = false }) {
   const [notice, setNotice] = useNotice();
   // [Armanio] Silinecek üye adıyla değil numarasıyla tutulur; aynı adlı diğer üye etkilenmez.
   const [removing, setRemoving] = useState(null);
+  // [Armanio] Sesli komut sayfa zaten açıkken formu bu olayla açar.
+  useEffect(() => {
+    const open = () => setEditing({});
+    window.addEventListener('voice-new-member', open);
+    return () => window.removeEventListener('voice-new-member', open);
+  }, []);
   return (
     <>
       <PageHeading
