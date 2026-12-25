@@ -16,7 +16,7 @@ Kodda eklenen kısımlar `[Armanio]` yorumuyla işaretlidir.
 
 React, Supabase'e doğrudan bağlanmaz; bu depoda veritabanı parolası veya anahtarı yoktur. Bağlantı yalnızca API'de kurulur:
 
-1. Supabase SQL Editor'da API deposundaki `database/01`–`06` dosyalarını sırayla çalıştırın.
+1. Supabase SQL Editor'da API deposundaki `database/01`–`07` dosyalarını sırayla çalıştırın.
 2. `studio_backend` rolüne parola verin ve bağlantı cümlesini API klasöründe `dotnet user-secrets` ile kaydedin.
 3. API'yi `dotnet run --launch-profile supabase` ile başlatın.
 
@@ -55,7 +55,9 @@ Ortak yerleşim (`DashboardLayout`, `Sidebar`, `Toolbar`), `useResource` kancas�
 | Doğrulama | Boş ad formda engellenir ve nedeni gösterilir; API'nin 400 / 409 mesajları da ekranda görünür |
 | Giriş (yeni) | API'de şifre tanımlıysa giriş ekranı gösterilir, menüde "Çıkış yap" çıkar. Anahtar yalnızca açık sekmede saklanır (`LoginPage.jsx`, `auth.service.js`) |
 | Sesli komut (yeni) | Sol alttaki düğmeyle sayfa açma, üye işlemleri, aidat ödemesi, oturum ekleme ve yoklama (aşağıda) |
-| Servisler | `due.service.js`, `report.service.js` yeni; diğer servislere silme/ekleme istekleri eklendi. Sayfalar doğrudan `fetch` yapmaz (`tests/services.test.js` bunu denetler) |
+| Bekleme listesi (yeni) | Yoklama ekranında dolu derse sıraya üye yazma ve çıkarma; yer açılınca sıradaki üye derse alınır (`components/Waitlist.jsx`, `waitlist.service.js`) |
+| Telefon görünümü | Rapor tablosunun sayfayı yana taşırması giderildi; bağlantı biçimindeki düğmeler parmakla basılacak boyutta |
+| Servisler | `due.service.js`, `report.service.js`, `waitlist.service.js` yeni; diğer servislere silme/ekleme istekleri eklendi. Sayfalar doğrudan `fetch` yapmaz (`tests/services.test.js` bunu denetler) |
 
 **Sunum örneği — "Sil'e basınca ne oluyor?":** Üyeler → Sil → onay → Network'te
 `DELETE /api/members/deleteMember/7` (204) → ardından `GET /api/members/getMembers` ile liste yenilenir.

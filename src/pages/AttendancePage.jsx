@@ -8,6 +8,7 @@ import { getAttendance, updateAttendance } from '../services/insight.service.js'
 import useResource from '../hooks/useResource.js';
 import { ErrorMessage, PageHeading, Resource } from '../components/Feedback.jsx';
 import Icon from '../components/Icon.jsx';
+import Waitlist from '../components/Waitlist.jsx';
 import { toast } from '../utils/toast.js';
 
 const states = [[true, 'Geldi', 'check'], [false, 'Gelmedi', 'close']];
@@ -101,5 +102,6 @@ export default function AttendancePage({ sessionId }) {
       </Resource>
       {attendance.data && <AddMember sessionId={sessionId} candidates={attendance.data.candidates || []} onAdded={attendance.reload} />}
     </section>}
+    {attendance.data && <Waitlist key={attendance.data.members.length} sessionId={sessionId} />}
   </>;
 }

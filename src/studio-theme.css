@@ -495,3 +495,11 @@ a.today-lesson:hover { color: var(--teal); }
   .app-footer { padding-bottom: 80px; }
 }
 @media print { .voice-dock { display: none !important; } }
+
+/* [Armanio] Gizli metinler (.sr-only) tablonun kaydırma kutusunda kalır; yoksa telefonda sayfa yana taşar. */
+.table-scroll { position: relative; }
+/* [Armanio] Telefonda bağlantı biçimindeki düğmeler parmakla rahat basılacak yükseklikte olur. */
+@media (max-width: 760px) {
+  .text-button { min-height: 40px; min-width: 40px; justify-content: center; }
+  .contact-link { padding-block: 6px; }
+}
