@@ -18,6 +18,7 @@ test('üye ekleme komutu ve söylenen bilgiler çevrilir', () => {
   assert.equal(parseName('ayşe yılmaz.'), 'Ayşe Yılmaz');
   assert.equal(parsePhone('0532 123 45 67'), '05321234567');
   assert.equal(parsePhone('123'), '');
+  assert.equal(parsePhone('532 123 45 67'), '');
   assert.equal(parseEmail('ayşe nokta yılmaz et gmail nokta com'), 'ayse.yilmaz@gmail.com');
   assert.equal(parseEmail('bilmiyorum'), '');
   for (const [text, value] of [['1500 lira', '1500'], ['1.500 TL', '1500'], ['2 bin', '2000'], ['bin 500', '1500'], ['ücretsiz', '0'], ['bilmem', '']])

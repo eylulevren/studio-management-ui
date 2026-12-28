@@ -206,5 +206,7 @@ test('phone input drops letters and extra digits', () => {
   assert.equal(phoneError('0532 000 00 00'), '');
   assert.equal(phoneError('+90 532 000 00 00'), '');
   assert.notEqual(phoneError('123'), '');
+  assert.notEqual(phoneError('532 000 00 00'), '');
+  assert.notEqual(phoneError('15320000000'), '');
   assert.notEqual(phoneError('053200000000000'), '');
 });
