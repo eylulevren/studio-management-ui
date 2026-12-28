@@ -45,7 +45,8 @@ export function parsePhone(text) {
   const spoken = (text || '').toLocaleLowerCase('tr-TR').replace(/sıfır/g, '0').replace(/artı/g, '+');
   const digits = spoken.replace(/\D/g, '');
   const plus = spoken.trim().startsWith('+');
-  return digits.length >= 10 && digits.length <= (plus ? 13 : 11) ? `${plus ? '+' : ''}${digits}` : '';
+  const valid = plus ? digits.length >= 10 && digits.length <= 13 : digits.length === 11 && digits.startsWith('0');
+  return valid ? `${plus ? '+' : ''}${digits}` : '';
 }
 
 export function parseEmail(text) {
